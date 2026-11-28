@@ -831,6 +831,149 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
 .empty h2 { font:700 20px/1.35 var(--ui); letter-spacing:-.03em; color:var(--ink); }
 .empty .revnote { border:0; background:var(--surface); border-radius:14px; box-shadow:0 0 0 1px var(--line); }
 #revsample, #quickgroup, #quickai { min-height:42px; padding:0 18px; border-radius:999px; }
+
+
+/* ===== 최종 방향: 밝은 화면 = 딥 네이비 목록 + 블루-보라 포인트, 어두운 화면 = 미드나잇 + 글로우 ===== */
+:root { --grad:linear-gradient(135deg,#4C6BFF,#7B5CFF); --chat:#E6ECF5; --ai-line:#DCE3EE; --focus:#5B63FF; --rail:#0F1729; --rail2:#1A2540; --rail-ink:#F3F5FA; --rail-mut:#8E9AB3; }
+#sidebar { background:var(--rail); color:var(--rail-ink); border-right:0; }
+#sidebar header b, .nmtop b, #sidebar .empty-list b { color:var(--rail-ink); }
+#sidebar .room .nm small, .nmtop time, #sidebar .sect, #sidebar #marketbtn, #sidebar .folder-btn, #sidebar .empty-list, #sidebar .hint { color:var(--rail-mut); }
+#sidebar #marketbtn:hover { color:var(--rail-ink); }
+.room:hover, .room[aria-current="true"] { background:var(--rail2); }
+#sidebar .swipe-action { background:#C2412F; }
+#sidebar #newroom, .btn.primary, #send:not(:disabled), .codechip em { background:var(--grad); border:0; color:#fff; }
+.btn.primary:hover:not(:disabled), #sidebar #newroom:hover { background:var(--grad); filter:brightness(1.06); }
+.row.mine .bubble { background:var(--grad) !important; color:#fff; }
+.row.mine .bubble a, .row.mine .mention { color:#fff; }
+#log, #main, .pane { background:linear-gradient(180deg,#EAF0F8,#DFE7F3); }
+.cc.live > .av { box-shadow:0 0 0 2px var(--surface), 0 0 0 4px #6A63FF; }
+.mode.hero:has(input:checked) { border-color:#5B63FF; box-shadow:0 0 0 1px #5B63FF, 0 16px 30px -22px #5B63FF; }
+.mode.hero:has(input:checked)::after { border-color:#5B63FF; background-color:#5B63FF; }
+.mh-art .bb.c { background:var(--grad); }
+.mh-art .cardlet::after { background:var(--line2); }
+#runbar #runtxt::before { background:#6A63FF; }
+#seg button[aria-current="page"] { box-shadow:inset 0 -2px 0 #5B63FF; }
+.rca button:first-child { color:#4C5BF0; }
+.field:focus { border-color:#5B63FF; box-shadow:0 0 0 3px rgba(91,99,255,.15); }
+#send-row:focus-within { box-shadow:0 0 0 1px #5B63FF, 0 0 0 4px rgba(91,99,255,.12); background:var(--surface); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme:dark; --bg:#0B0D12; --surface:#11141B; --surface2:#181C25; --ink:#ECEEF3; --muted:#8B93A5; --line:#1F2430; --line2:#2A3040; --edge:#1F2430;
+  --accent:#ECEEF3; --accent2:#FFFFFF; --accent-ink:#0B0D12; --accent-soft:#1A1E28; --ai-bubble:#1A1F2A; --ai-line:#232A38; --chat:#0B0D12; --me-ink:#fff; --h-sf:#181C25;
+  --grad:linear-gradient(135deg,#3B82F6,#8B5CF6); --focus:#8B7CFF; --rail:#0E1117; --rail2:#1A1F2A; --rail-ink:#ECEEF3; --rail-mut:#7F889B; }
+  :root:not([data-theme="light"]) body { background:#0B0D12; color:#ECEEF3; }
+  :root:not([data-theme="light"]) #sidebar { border-right:1px solid #1A1F29; }
+  :root:not([data-theme="light"]) #log, :root:not([data-theme="light"]) #main, :root:not([data-theme="light"]) .pane { background:radial-gradient(1200px 600px at 70% -10%, rgba(99,102,241,.22), transparent 60%), radial-gradient(900px 500px at 0% 110%, rgba(56,189,248,.12), transparent 60%), #0B0D12; }
+  :root:not([data-theme="light"]) .entry { background:#11141B; }
+  :root:not([data-theme="light"]) .cc.live > .av { box-shadow:0 0 0 2px #11141B, 0 0 0 4px #8B5CF6; }
+  :root:not([data-theme="light"]) .mode.hero:has(input:checked) { border-color:#8B7CFF; box-shadow:0 0 0 1px #8B7CFF, 0 16px 30px -22px #8B7CFF; }
+  :root:not([data-theme="light"]) .mode.hero:has(input:checked)::after { border-color:#8B7CFF; background-color:#8B7CFF; }
+  :root:not([data-theme="light"]) .rca button:first-child { color:#A9B4FF; }
+  :root:not([data-theme="light"]) #seg button[aria-current="page"] { box-shadow:inset 0 -2px 0 #8B7CFF; }
+}
+:root[data-theme="dark"] { color-scheme:dark; --bg:#0B0D12; --surface:#11141B; --surface2:#181C25; --ink:#ECEEF3; --muted:#8B93A5; --line:#1F2430; --line2:#2A3040; --edge:#1F2430;
+  --accent:#ECEEF3; --accent2:#FFFFFF; --accent-ink:#0B0D12; --accent-soft:#1A1E28; --ai-bubble:#1A1F2A; --ai-line:#232A38; --chat:#0B0D12; --me-ink:#fff; --h-sf:#181C25;
+  --grad:linear-gradient(135deg,#3B82F6,#8B5CF6); --focus:#8B7CFF; --rail:#0E1117; --rail2:#1A1F2A; --rail-ink:#ECEEF3; --rail-mut:#7F889B; }
+:root[data-theme="dark"] body { background:#0B0D12; color:#ECEEF3; }
+:root[data-theme="dark"] #sidebar { border-right:1px solid #1A1F29; }
+:root[data-theme="dark"] #log, :root[data-theme="dark"] #main, :root[data-theme="dark"] .pane { background:radial-gradient(1200px 600px at 70% -10%, rgba(99,102,241,.22), transparent 60%), radial-gradient(900px 500px at 0% 110%, rgba(56,189,248,.12), transparent 60%), #0B0D12; }
+:root[data-theme="dark"] .entry { background:#11141B; }
+:root[data-theme="dark"] .cc.live > .av { box-shadow:0 0 0 2px #11141B, 0 0 0 4px #8B5CF6; }
+:root[data-theme="dark"] .mode.hero:has(input:checked) { border-color:#8B7CFF; box-shadow:0 0 0 1px #8B7CFF, 0 16px 30px -22px #8B7CFF; }
+:root[data-theme="dark"] .mode.hero:has(input:checked)::after { border-color:#8B7CFF; background-color:#8B7CFF; }
+:root[data-theme="dark"] .rca button:first-child { color:#A9B4FF; }
+:root[data-theme="dark"] #seg button[aria-current="page"] { box-shadow:inset 0 -2px 0 #8B7CFF; }
+
+/* ===== 도형을 덜어내기: 아바타는 은은한 입체 원, 참가자 줄은 얇게, 칩·광고는 글자로 ===== */
+.av { background:radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,.38), rgba(255,255,255,0) 52%), linear-gradient(160deg, var(--av2, var(--av)), var(--av)) !important; color:#fff !important; text-shadow:0 1px 1px rgba(0,0,0,.18); border:0 !important; }
+.row .av, .cc > .av, .room > .av, .room.is-review > .av, .ai-item .av, #stack .av { border-radius:50% !important; }
+.room > .av { width:46px; height:46px; }
+/* 방 머리: 단체방 아바타 겹침 */
+#stack { display:flex !important; padding-left:10px; margin-right:2px; }
+#stack .av { width:30px; height:30px; font-size:12px; margin-left:-10px; box-shadow:0 0 0 2px var(--surface); }
+/* 참가자 줄: 큰 블록 대신 작은 원 + 이름 한 줄 */
+#stories { padding:6px 14px 8px; gap:14px; }
+.cc { width:auto !important; flex-direction:row !important; gap:6px; align-items:center; }
+.cc > .av { width:24px; height:24px; font-size:11px; box-shadow:none; }
+.cc > b { font:500 12.5px/1.2 var(--ui); width:auto; max-width:110px; text-align:left; align-self:center !important; }
+.cc > small { width:auto; font-size:11px; align-self:center !important; }
+.cc.human > small { display:none; }
+.cc.plus { color:var(--muted); }
+.cc.plus .pl { width:24px; height:24px; font-size:14px; border:1px dashed var(--line2); }
+.cc.live > .av { box-shadow:0 0 0 2px var(--surface), 0 0 0 3.5px #6A63FF !important; }
+.cc.live > b { color:var(--ink); }
+/* @부르기 칩: 테두리 없는 글자 버튼 */
+#chips button { border:0 !important; background:transparent !important; padding:2px 6px; min-height:24px; font-size:13px; color:var(--muted); box-shadow:none; }
+#chips button:hover { color:var(--ink); }
+/* 광고: 상자 대신 한 줄 */
+.adrow { border:0 !important; background:transparent !important; color:var(--muted); font-size:12px; }
+.adrow b { border:0 !important; background:transparent !important; font-weight:600; padding:0; }
+/* 방 만들기 카드: 그림 상자 대신 선 아이콘 */
+.mh-art { display:none !important; }
+.mh-ico { display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:12px; background:var(--surface2); color:var(--ink); }
+.mode.hero:has(input:checked) .mh-ico { background:var(--grad); color:#fff; }
+.mode.hero b { margin-top:12px; }
+@media (max-width:640px) { .mode.hero { grid-template-columns:44px 1fr; } .mode.hero .mh-ico { grid-row:1 / span 3; } .mode.hero b { margin-top:0; } }
+/* AI 꼬리표는 이름 옆의 작은 글자로 */
+.row .tag { font-size:10px; opacity:.7; }
+
+/* ===== 움직임: 메신저처럼 짧고 탄력 있게. 처음 불러오는 대화 기록은 움직이지 않고, 새로 오는 것만 움직인다 ===== */
+:root { --spring:cubic-bezier(.2,.9,.25,1.15); --ease:cubic-bezier(.2,.7,.2,1); }
+.row { animation:none; }
+/* 새 말풍선: 상대는 왼쪽 아래에서, 나는 오른쪽 아래에서 살짝 커지며 등장 */
+.row.in .bubble { animation:bubblein .32s var(--spring) both; transform-origin:0% 100%; }
+.row.mine.in .bubble { transform-origin:100% 100%; }
+.row.in .av { animation:avin .3s var(--spring) both; }
+.row.in .name, .row.in .time { animation:fadein .35s var(--ease) both .06s; }
+@keyframes bubblein { from { opacity:0; transform:translateY(8px) scale(.94); } to { opacity:1; transform:none; } }
+@keyframes avin { from { opacity:0; transform:scale(.6); } to { opacity:1; transform:none; } }
+@keyframes fadein { from { opacity:0; } to { opacity:1; } }
+.sys.in, .date.in, .adrow.in { animation:fadein .4s var(--ease) both; }
+/* 검토 카드 메시지: 한 박자 늦게 펼쳐지고, 숫자 줄이 뒤따른다 */
+.row.in .rcmsg .rcv { animation:risein .4s var(--ease) both .12s; }
+.row.in .rcmsg .rcs { animation:risein .4s var(--ease) both .2s; }
+.row.in .rcmsg .rca { animation:fadein .4s var(--ease) both .28s; }
+@keyframes risein { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+/* 입력 중 점: 통통 튄다 */
+.typing .bubble i { animation:typebounce 1.1s var(--ease) infinite; border-radius:50%; }
+.typing .bubble i:nth-child(2) { animation-delay:.15s; }
+.typing .bubble i:nth-child(3) { animation-delay:.3s; }
+@keyframes typebounce { 0%, 60%, 100% { transform:translateY(0); opacity:.45; } 30% { transform:translateY(-4px); opacity:1; } }
+/* 말하는 AI: 링이 숨쉰다 */
+.cc.live > .av { animation:ring 1.4s ease-in-out infinite; }
+@keyframes ring { 50% { box-shadow:0 0 0 2px var(--surface), 0 0 0 5px rgba(106,99,255,.45); } }
+/* 보내기 버튼: 글이 생기면 톡 켜지고, 보낼 때 위로 튕긴다 */
+#send { transition:background .2s var(--ease), transform .2s var(--spring); }
+#send:not(:disabled) { animation:sendon .28s var(--spring); }
+#send.sent svg { animation:sendfly .42s var(--ease); }
+@keyframes sendon { from { transform:scale(.8); } to { transform:none; } }
+@keyframes sendfly { 0% { transform:none; } 45% { transform:translate(6px,-6px) scale(.8); opacity:0; } 46% { transform:translate(-6px,6px) scale(.8); opacity:0; } 100% { transform:none; opacity:1; } }
+#send-row { transition:box-shadow .2s var(--ease), background .2s var(--ease); }
+/* 진행 막대·토스트: 아래에서 올라온다 */
+#runbar:not([hidden]) { animation:risein .3s var(--spring); }
+#toast { animation:toastin .36s var(--spring) both !important; }
+@keyframes toastin { from { opacity:0; transform:translate(-50%, 12px) scale(.96); } to { opacity:1; transform:translate(-50%, 0); } }
+/* 방 만들기: 카드가 한 번 떠오르고, 고르면 아이콘·체크가 톡 */
+.entry { animation:entryin .5s var(--ease) both; }
+@keyframes entryin { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+.mode.hero { transition:border-color .2s var(--ease), box-shadow .25s var(--ease), transform .2s var(--spring); }
+.mode.hero:active { transform:scale(.985); }
+.mh-ico { transition:background .25s var(--ease), color .25s var(--ease), transform .3s var(--spring); }
+.mode.hero:has(input:checked) .mh-ico { transform:rotate(-6deg) scale(1.06); }
+.mode.hero::after { transition:background-color .2s var(--ease), border-color .2s var(--ease), transform .3s var(--spring); }
+.mode.hero:has(input:checked)::after { animation:checkpop .35s var(--spring); }
+@keyframes checkpop { from { transform:scale(.4); } to { transform:none; } }
+/* 오른쪽 패널: 내용이 미끄러져 들어오고, 탭을 바꾸면 부드럽게 */
+#shell[data-info="1"] #info .pn { animation:panelin .3s var(--ease); }
+@keyframes panelin { from { opacity:0; transform:translateX(10px); } to { opacity:1; transform:none; } }
+#seg button { transition:color .2s var(--ease), box-shadow .25s var(--ease); }
+/* 채팅 목록·버튼 */
+.room { transition:background .18s var(--ease); }
+.btn, .rca button, .codechip, #chips button { transition:background .18s var(--ease), color .18s var(--ease), transform .15s var(--spring), filter .18s var(--ease); }
+.btn:active:not(:disabled), .rca button:active, .codechip:active { transform:scale(.97); }
+.empty { animation:entryin .45s var(--ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  .row.in .bubble, .row.in .av, .row.in .name, .row.in .time, .sys.in, .date.in, .adrow.in, .row.in .rcmsg *, .typing .bubble i, .cc.live > .av, #send, #send.sent svg, #runbar, #toast, .entry, .mode.hero::after, #info .pn, .empty { animation:none !important; transition:none !important; }
+}
 </style>
 </head>
 <body>
@@ -875,10 +1018,10 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
         <div id="jmodes">
           <div class="modes-hero" role="radiogroup" aria-label="방 종류">
             <label class="mode hero" data-k="review"><input type="radio" name="jmode" value="review">
-              <span class="mh-art" aria-hidden="true"><i class="ln a"></i><i class="ln b"></i><i class="ln c"></i><i class="cardlet"></i></span>
+              <span class="mh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13l2 2 4-4"/></svg></span>
               <b>문서 검토받기</b><span>여러 AI가 문서를 따로 검토하고 고친 버전까지</span><em>기획서·보고서·이메일 초안</em></label>
             <label class="mode hero" data-k="chat"><input type="radio" name="jmode" value="" checked>
-              <span class="mh-art" aria-hidden="true"><i class="bb a"></i><i class="bb b"></i><i class="bb c"></i></span>
+              <span class="mh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a7 7 0 0 1-10.4 6.1L5 20l1.6-4.3A7 7 0 1 1 21 12z"/><path d="M9 12h.01M13 12h.01M17 12h.01"/></svg></span>
               <b>AI 단톡방</b><span>AI 셋이 대화를 보고 알아서 끼어드는 단체방</span><em>귓속말·멘션·초대</em></label>
           </div>
           <label class="assetpick"><input type="radio" name="jmode" value="asset"><span>내가 만든 방 구성 파일(.json)로 시작</span></label>
@@ -1291,7 +1434,10 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
     if (!id || !msg || msg.kind === "system") return;
     var list = loadRooms(), r = list.filter(function (x) { return x.id === id; })[0]; if (!r) return;
     r.last = (msg.who === me ? _t("나") : msg.who) + ": " + String(msg.text || "").replace(/```[\s\S]*?```/g, "[" + _t("결과물") + "]").replace(/\s+/g, " ").slice(0, 60); r.ts = Date.now();
-    store("rooms", JSON.stringify(list)); clearTimeout(noteLast.t); noteLast.t = setTimeout(renderRooms, 400);
+    store("rooms", JSON.stringify(list));
+    /* 목록을 다시 그리지 않고 그 줄의 미리보기만 바꾼다(다시 그리면 밀어서 지우는 중인 줄이 사라지던 문제) */
+    var row = document.querySelector('#roomlist .room-swipe[data-id="' + id + '"]');
+    if (row) { var sm = row.querySelector(".nm small"), tm = row.querySelector(".nmtop time"); if (sm) sm.textContent = r.last; if (tm) tm.textContent = ago(r.ts); }
   }
   function saveRoom(id, title) {
     var prev = loadRooms().filter(function (r) { return r.id === id; })[0];
@@ -1358,7 +1504,7 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
     row.addEventListener("keydown", function (ev) { if (ev.key === "Enter") open(ev); });
   }
   function makeRoomRow(room, open, current, detail) {
-    var shell = mk("div", "room-swipe"), action = mk("span", "swipe-action", _t("휴지통")); action.setAttribute("aria-hidden", "true");
+    var shell = mk("div", "room-swipe"), action = mk("span", "swipe-action", _t("휴지통")); action.setAttribute("aria-hidden", "true"); shell.dataset.id = room.id || "";
     var row = mk("div", "room"); row.setAttribute("role", "button"); row.setAttribute("title", _t("옆으로 밀어 휴지통으로 이동")); row.tabIndex = 0;
     if (current) row.setAttribute("aria-current", "true");
     var ti = titleInfo(room), av = mk("div", "av", ti.ch); humanStyle(av, room.id); av.setAttribute("aria-hidden", "true");
@@ -1936,16 +2082,17 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
   }
   /* 새 메시지가 붙으면 입력 중 표시들은 다시 맨 아래로 */
   function keepTypingLast() { var log = $("log"); Object.keys(typRows).forEach(function (n) { log.appendChild(typRows[n]); }); }
+  var animIn = true;   // 새로 오는 메시지만 움직인다(처음 불러오는 대화 기록은 그대로)
   function addMessage(m) {
     var log = $("log"), ts = m.ts || Date.now();
     var emp = log.querySelector(".empty"); if (emp) emp.remove();
     var dl = dayLabel(ts);
     if (dl !== lastDay) { lastDay = dl; log.appendChild(mk("div", "date", dl)); last = null; }
-    if (m.kind === "system") { log.appendChild(mk("div", "sys", _tx(m.text))); last = null; }
+    if (m.kind === "system") { log.appendChild(mk("div", "sys" + (animIn ? " in" : ""), _tx(m.text))); last = null; }
     else {
       var ai = m.kind === "ai", mine = m.kind === "human" && m.who === me;
       var cont = last && last.who === m.who && last.kind === m.kind && ts - last.ts < 120000;
-      var row = mk("div", "row" + (mine ? " mine" : "") + (ai ? " c" + colorOf(m.who) : "") + (cont ? " cont" : " first") + " last");
+      var row = mk("div", "row" + (mine ? " mine" : "") + (ai ? " c" + colorOf(m.who) : "") + (cont ? " cont" : " first") + " last" + (animIn ? " in" : ""));
       var av = mk("div", "av" + (ai ? "" : " human"), (ai ? dn(m.who) : m.who).charAt(0)); av.setAttribute("aria-hidden", "true"); if (!ai) humanStyle(av, m.who);
       var col = mk("div", "col");
       if (!cont && !mine) { var nm = mk("div", "name"); nm.appendChild(mk("span", "", ai ? dn(m.who) : m.who)); if (ai) nm.appendChild(mk("span", "tag", "AI")); col.appendChild(nm); }
@@ -2004,7 +2151,7 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
   }
   var blocked = [];
   function insertAd(ad) {
-    var row = mk("div", "adrow"); row.appendChild(mk("b", "", _t("광고")));
+    var row = mk("div", "adrow" + (animIn ? " in" : "")); row.appendChild(mk("b", "", _t("광고")));
     if (ad.url) { var a = mk("a", "", _tx(ad.text)); a.href = ad.url; a.target = "_blank"; a.rel = "noopener noreferrer sponsored"; row.appendChild(a); }
     else row.appendChild(mk("span", "", _tx(ad.text)));
     var log = $("log"); log.appendChild(row); log.scrollTop = log.scrollHeight; last = null;
@@ -2742,7 +2889,7 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
     if (m.t === "state") {
       me = m.you; joined = true; setJoining(false);
       $("entrypane").hidden = true; $("room").hidden = false; setView("main");
-      $("log").textContent = ""; last = null; lastDay = ""; m.messages.forEach(addMessage); snapMsgs = []; m.messages.forEach(snapAdd);
+      $("log").textContent = ""; last = null; lastDay = ""; animIn = false; m.messages.forEach(addMessage); animIn = true; snapMsgs = []; m.messages.forEach(snapAdd);
       /* 'AI 단톡방'으로 새 방을 만들었으면, 무료 AI 풀이 있을 때 서로 다른 모델의 AI 셋을 바로 초대한다(빈 방에서 버튼을 한 번 더 누르던 불편) */
       if (autoChat) { autoChat = false; if (!m.mode && !m.ais.length && m.free && m.free.available && !(m.messages || []).some(function (x) { return x.kind === "human" || x.kind === "ai"; })) [_t("지우"), _t("도윤"), _t("하린")].forEach(function (n, i) { setTimeout(function () { send({ t: "addAI", name: n, persona: "", provider: "free" }); }, 300 + i * 350); }); }
       runs = m.runs || []; curRun = null; onRun(m.run); $("doc").value = m.doc || ""; deliv = m.deliv || null; dhist = m.dhist || []; viewVer = null; dmThreads = m.dms || {}; aidms = m.aidms || []; cmp = m.compare || null; credits = m.credits || credits; youOwner = m.youOwner !== false; renderCredits(); renderPub(); loadMyRooms();
@@ -2815,7 +2962,7 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
 
   /* 입력 */
   function autosize() { var t = $("text"); t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; $("send").disabled = !t.value.trim(); }
-  function sendText() { var t = $("text").value.trim(); if (!t) return; send({ t: "msg", text: swapMentions(t, false) }); $("text").value = ""; autosize(); }
+  function sendText() { var t = $("text").value.trim(); if (!t) return; var sb = $("send"); sb.classList.remove("sent"); void sb.offsetWidth; sb.classList.add("sent"); setTimeout(function () { sb.classList.remove("sent"); }, 450); send({ t: "msg", text: swapMentions(t, false) }); $("text").value = ""; autosize(); }
   $("send").addEventListener("click", sendText);
   $("text").addEventListener("input", autosize);
   $("text").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(); } });
