@@ -329,6 +329,9 @@ function refreshPlan(room) {
 /* ---------- 에셋 마켓: 사용자가 만든 방 구성을 게시하고 설치한다 ---------- */
 const TERMS_VERSION = legal.TERMS_VERSION;
 const reports = store.read('reports') || [];
+/* 파일럿 한 줄 의견: 결과물 평가 뒤 선택으로 남기는 짧은 글. 방 번호·사용자 식별자는 저장하지 않고 흐름·점수·날짜만 붙인다. 90일·500건까지 */
+const feedback = store.read('feedback') || []; let feedbackDirty = false;
+const FEEDBACK_KEEP_MS = 90 * 86400000, FEEDBACK_MAX = 500;
 /* 익명 집계 이벤트: 날짜별 횟수만 센다. 방 번호·사용자·대화 내용은 기록하지 않는다. */
 const events = store.read('events') || {};
 let eventsDirty = false;
@@ -380,6 +383,7 @@ function computeGates(tot, opts) {
   g1.pass = rated >= GATES.g1.minRated && g1.usefulRate >= GATES.g1.minUseful && g1.adoptRate != null && g1.adoptRate >= GATES.g1.minAdopt;
   /* 관문 2: 공유를 연 사람 중 새 방을 만들어 첫 작업을 끝낸 사람이 있다 */
   const g2 = { views: pre('share_view.'), rooms: g('share_room'), completed: g('share_room_done') };
+  g1.pilotRooms = g('pilot_room'); g1.pilotDone = g('pilot_room_done'); g1.feedback = g('feedback.review');
   g2.pass = g2.completed >= 1;
   /* 관문 3: 쓸모 있는 작업 하나당 원가가 빠짐없이 잰다(실제 유료 호출이 있고, 단가 없는 호출·토큰 미보고·유료 실패가 없음) */
   const unpriced = pre('cost_unpriced.'), missing = pre('tok_missing.');
@@ -598,6 +602,7 @@ function flushStore() {
   if (eventsDirty && store.enabled) { try { store.write('events', events); eventsDirty = false; } catch (e) { console.error('이벤트 저장 실패:', e.message); } }
   if (galleryDirty && store.enabled) { try { store.write('gallery', gallery); galleryDirty = false; } catch (e) { console.error('마켓 저장 실패:', e.message); } }
   if (store.enabled) { const f = JSON.stringify({ day: freeState.day, used: freeState.used }); if (f !== freeSaved) { try { store.write('free', JSON.parse(f)); freeSaved = f; } catch (e) { console.error('무료 사용량 저장 실패:', e.message); } } }
+  if (feedbackDirty && store.enabled) { try { const cut = Date.now() - FEEDBACK_KEEP_MS; while (feedback.length && feedback[0].ts < cut) feedback.shift(); store.write('feedback', feedback); feedbackDirty = false; } catch (e) { console.error('의견 저장 실패:', e.message); } }
   if (accountsDirty && store.enabled) { try { store.write('accounts', accounts); store.write('deleted', deletedSubs); accountsDirty = false; } catch (e) { console.error('계정 저장 실패:', e.message); } }
 }
 function purgeOld() {
@@ -1398,7 +1403,7 @@ function runEnd(room, status) {
   r.status = status || (room.runErr ? 'failed' : 'done'); r.endedAt = Date.now(); r.ms = r.endedAt - r.startedAt;
   r.calls = room.runCalls; r.tokIn = room.runTok.in; r.tokOut = room.runTok.out; r.tokMissing = room.runTok.missing; r.deliv = room.runDeliv ? ((room.deliv && room.deliv.v) || true) : false;
   room.runs = (room.runs || []).concat([r]).slice(-RUN_KEEP);
-  if (r.status === 'done' && r.calls > 0 && room.stats.ref === 'share' && !room.stats.refDone) { room.stats.refDone = 1; trackF('share_room_done', room); }
+  if (r.status === 'done' && r.calls > 0 && room.stats.ref && !room.stats.refDone) { room.stats.refDone = 1; trackF(room.stats.ref + '_room_done', room); }
   if (r.calls > 0) { track('run_n.' + r.kind); track('run_calls.' + r.kind, r.calls); track('run_ms.' + r.kind, r.ms); if (r.costMicro) track('run_cost_micro.' + r.kind, r.costMicro); }
   if (store.enabled) dirty.add(room.id);
   broadcast(room, { t: 'run', run: r });
@@ -1782,17 +1787,21 @@ async function orchestrateReview(room, sub) {
     }
   };
   const ok = [], failed = [];
+  /* 진행 상황을 Run에 실어 보낸다: 검토가 1~2분 걸려도 '멈춘 것'이 아니라 어디까지 왔는지 보이게(실모델 QA: 한 건 100~126초) */
+  const progress = phase => { if (room.run && room.run.status === 'running') { room.run.progress = { phase, total: reviewers.length, done: ok.length, failed: failed.length, editor: !!editor }; broadcast(room, { t: 'run', run: room.run }); } };
+  progress('reviewers');
   await Promise.all(reviewers.map(async ai => {
     if (!take()) { failed.push(ai); return; }
     broadcast(room, { t: 'typing', who: ai.name, on: true });
     try { const t = await run(ai); if (gen !== room.gen) return; if (post(ai, t)) ok.push(ai); else failed.push(ai); }
     catch (e) { failed.push(ai); room.budget.used = Math.max(0, room.budget.used - 1); if (sub) refund(sub); }
-    finally { broadcast(room, { t: 'typing', who: ai.name, on: false }); }
+    finally { broadcast(room, { t: 'typing', who: ai.name, on: false }); progress('reviewers'); }
   }));
   if (gen !== room.gen) { runEnd(room, 'cancelled'); return; }
   if (failed.length && ok.length) system(room, failed.map(a => a.name).join(', ') + '은(는) 이번에 응답하지 못해 빠졌습니다. 나머지 검토로 정리합니다.', 'REVIEW_PARTIAL');
   if (!ok.length) { room.runErr = true; system(room, '검토자들이 모두 응답하지 못했습니다. 무료 AI가 붐비는 것 같아요. 잠시 뒤 다시 보내 주세요.', 'AI_ERROR', { text: 'review' }); }
   else if (editor && take()) {
+    progress('editor');
     broadcast(room, { t: 'typing', who: editor.name, on: true });
     try { const t = await run(editor); if (gen === room.gen) post(editor, t); }
     catch (e) { room.runErr = true; const em = redact(e.message, editor); system(room, editor.name + ' 응답 오류: ' + em, 'AI_ERROR', { aiId: editor.id, aiName: editor.name, text: em }); }
@@ -1950,7 +1959,7 @@ function join(ws, m) {
       else { applyAsset(room, r.asset); libAdd(room, r.asset, name); }
     }
     /* 공유 페이지에서 '내 문서도 검토받기'·'나도 해보기'로 온 사람이 새 방을 만들었으면 표시해 두고, 첫 작업을 끝내면 한 번 센다(관문 2) */
-    if (m.ref === 'share' && !assetErr) { room.stats.ref = 'share'; trackF('share_room', room); }
+    if ((m.ref === 'share' || m.ref === 'pilot') && !assetErr) { room.stats.ref = m.ref; trackF(m.ref + '_room', room); }   // pilot = 운영자가 파일럿 참가자에게 보낸 초대 링크(/?mode=review&ref=pilot)
   }
   if (room.clients.size >= LIMITS.humans) return send(ws, { t: 'err', text: '방이 가득 찼습니다.' });
   if ((room.banned || []).includes(ws.user ? ws.user.sub : 'name:' + name)) return send(ws, { t: 'err', code: 'KICKED', text: '이 방에서 내보내져 입장할 수 없습니다.' });
@@ -2344,6 +2353,14 @@ function handle(ws, m) {
         const r = Number(m.r);
         if (!Number.isInteger(r) || r < 1 || r > 5 || !onceForVersion(room, v, 'rate')) return;
         track('rating.' + r); track('rating.' + r + '.' + flowOf(room));
+        (room.stats.rated || (room.stats.rated = {}))[v] = r;
+      } else if (m.n === 'feedback') {
+        const text = cleanText(m.text, 300).trim();
+        if (!text || !onceForVersion(room, v, 'feedback')) return;
+        feedback.push({ ts: Date.now(), flow: flowOf(room), rating: (room.stats.rated || {})[v] || null, cohort: room.stats.ref || '', text });
+        while (feedback.length > FEEDBACK_MAX) feedback.shift();
+        feedbackDirty = true; trackF('feedback', room);
+        return send(ws, { t: 'feedbackOk', v });
       }
       return;
     }
@@ -2534,6 +2551,11 @@ const server = http.createServer(async (req, res) => {
     if (!tok || got.length !== tok.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(tok))) return json(401, { error: 'unauthorized' });
     const q = new URL(req.url, 'http://x').searchParams, st = q.get('status') || 'open';
     return json(200, { reports: reports.filter(r => st === 'all' || r.status === st).slice(-200).reverse() });
+  }
+  if (u === '/admin/feedback' && req.method === 'GET') {
+    const tok = (process.env.ADMIN_TOKEN || ''), got = String(req.headers.authorization || '').replace(/^Bearer /, '');
+    if (!tok || got.length !== tok.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(tok))) return json(401, { error: 'unauthorized' });
+    return json(200, { feedback: feedback.slice(-200).reverse() });
   }
   if (u === '/admin/events' && req.method === 'GET') {
     const tok = (process.env.ADMIN_TOKEN || ''), got = String(req.headers.authorization || '').replace(/^Bearer /, '');

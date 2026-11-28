@@ -576,6 +576,11 @@ body { font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,-
 .runrow.failed small { color:#C2410C; }
 .runrow .mono { font-size:12px; color:var(--muted); white-space:nowrap; }
 .dnovel { margin:8px 0 0; padding:8px 12px; border-radius:10px; background:rgba(234,88,12,.10); color:var(--ink); font-size:13px; }
+.empty .revnote { max-width:460px; margin:10px auto 0; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface2); font-size:13px; color:var(--muted); text-align:left; }
+.dfb { margin-top:8px; display:grid; gap:6px; }
+.dfb textarea { resize:vertical; min-height:56px; font-size:13.5px; }
+.dfbrow { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.dfbrow small { color:var(--muted); font-size:11.5px; }
 </style>
 </head>
 <body>
@@ -1184,11 +1189,11 @@ body { font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,-
   document.querySelectorAll('input[name="jmode"]').forEach(function (r) {
     r.addEventListener("change", function () { jmode = r.value; $("jassetbox").hidden = inRoomUrl || jmode !== "asset"; showFlow(); });
   });
-  var fromShare = false;
+  var fromShare = false, fbDone = {};
   /* 공유 페이지의 "나도 해보기" 링크(?mode=debate)로 들어오면 그 모드를 미리 골라 둔다. 질문 내용은 링크에 싣지 않는다. */
   (function () {
     var pm = params.get("mode");
-    if (params.get("ref") === "share" && !inRoomUrl) fromShare = true;   // 공유 페이지에서 왔다는 표시만(내용은 없음). 새로 만드는 첫 방에 한 번 실린다
+    if ((params.get("ref") === "share" || params.get("ref") === "pilot") && !inRoomUrl) fromShare = params.get("ref");   // 공유 페이지에서 왔다는 표시만(내용은 없음). 새로 만드는 첫 방에 한 번 실린다
     if (inRoomUrl || !pm || !MODEINFO[pm]) return;
     var rr = document.querySelector('input[name="jmode"][value="' + pm + '"]');
     if (rr) { rr.checked = true; jmode = pm; showFlow(); setView("main"); }   // 폰에서도 방 목록이 아니라 바로 방 만들기 화면을 연다(공유 링크로 온 사람이 버튼을 찾지 못하던 문제)
@@ -1395,7 +1400,7 @@ body { font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,-
     sock.onopen = function () {
       var j = { t: "join", room: roomId, name: name, key: dmKey(), consent: true };
       var snap = loadSnap(roomId); if (snap) j.restore = snap;   // 서버가 재시작돼 방을 잃었으면 이 기록으로 되살린다(방이 있으면 무시됨)
-      if (fresh && !inRoomUrl) { if (jmode === "asset" && pendingAsset) j.asset = pendingAsset; else if (MODEINFO[jmode]) j.mode = jmode; if (fromShare) { j.ref = "share"; fromShare = false; } }
+      if (fresh && !inRoomUrl) { if (jmode === "asset" && pendingAsset) j.asset = pendingAsset; else if (MODEINFO[jmode]) j.mode = jmode; if (fromShare) { j.ref = fromShare; fromShare = false; } }
       send(j);
     };
     sock.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.t === "state") { retry = 0; netbar(""); } onMsg(m); };
@@ -1719,14 +1724,21 @@ body { font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,-
     else row.appendChild(mk("span", "", _tx(ad.text)));
     var log = $("log"); log.appendChild(row); log.scrollTop = log.scrollHeight; last = null;
   }
+  var REVIEW_SAMPLE = "제목: 사내 점심 배달 서비스 도입 제안\n\n배경: 직원 설문에서 응답자의 대부분이 점심 식사 장소가 부족하다고 답했다. 근처 식당은 12시에 붐벼 평균 대기 시간이 길다.\n\n제안: 다음 달부터 배달 업체 A와 계약해 매일 점심 도시락을 사무실로 받는다. 비용은 1인당 9,000원이며 회사가 절반을 부담한다. 연간 예산은 약 1억 원이 들 것으로 본다.\n\n기대 효과: 점심 시간이 줄어 업무 시간이 늘고 직원 만족도가 크게 오른다. 경쟁사들도 이미 비슷한 제도를 운영한다.\n\n요청: 이번 주 금요일까지 예산 승인을 부탁드린다.";
   function renderEmpty() {
     var log = $("log");
     if (log.querySelector(".row") || log.querySelector(".empty")) return;
     var e = mk("div", "empty"), art = mk("div", "art"), has = meta && meta.ais.length;
     art.appendChild(mk("i")); art.appendChild(mk("i")); art.appendChild(mk("i")); e.appendChild(art);
-    e.appendChild(mk("h2", "", meta && meta.mode ? _t("요청을 보내 보세요") : has ? _t("대화를 시작해 보세요") : _t("아직 AI가 없어요")));
+    e.appendChild(mk("h2", "", meta && meta.mode && meta.mode.id === "review" ? _t("검토받을 문서를 붙여 넣으세요") : meta && meta.mode ? _t("요청을 보내 보세요") : has ? _t("대화를 시작해 보세요") : _t("아직 AI가 없어요")));
     e.appendChild(mk("p", "", meta && meta.mode ? _tx(meta.mode.hint) : has ? _t("@이름 으로 AI를 부르거나, 발언 방식을 바꿔 보세요.") : _t("에셋을 불러오거나 AI를 직접 초대하면 @이름 으로 불러서 대화할 수 있어요.")));
-    if (meta && meta.mode) {
+    if (meta && meta.mode && meta.mode.id === "review") {
+      /* 검토실 첫 화면: 문서가 어디로 가는지 먼저 알리고, 자기 문서가 없으면 예시 문서로 바로 해 볼 수 있게 한다 */
+      e.appendChild(mk("p", "revnote", _t("붙여 넣은 문서는 검토를 위해 외부 AI 제공사로 전송되고, 이 방의 보관 기간 동안만 저장됩니다. 이름·연락처·기밀 수치는 지우고 붙여 넣으세요.")));
+      var sb = mk("button", "btn primary", _t("예시 문서로 먼저 해 보기")); sb.type = "button"; sb.id = "revsample"; sb.style.display = "block"; sb.style.margin = "10px auto 0";
+      sb.addEventListener("click", function () { $("text").value = _t(REVIEW_SAMPLE); autosize(); $("text").focus(); });
+      e.appendChild(sb);
+    } else if (meta && meta.mode) {
       var ex = mk("div", "cast"); ex.style.justifyContent = "center";
       meta.mode.examples.forEach(function (exs) { var t = _tx(exs); var b = mk("button", "btn sm", t); b.type = "button"; b.style.textAlign = "left"; b.addEventListener("click", function () { $("text").value = t; autosize(); $("text").focus(); }); ex.appendChild(b); });
       e.appendChild(ex);
@@ -1994,6 +2006,15 @@ body { font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,-
         rt.appendChild(b);
       });
       box.appendChild(rt);
+      /* 평가한 뒤 선택으로 한 줄 의견(파일럿에서 '무엇이 쓸모 있었나'를 듣는 통로). 운영자만 보고, 방·이름은 붙지 않는다 */
+      if (rated && !fbDone[cur.v]) {
+        var fb = mk("div", "dfb"); fb.id = "dfb";
+        var ta = mk("textarea", "field"); ta.id = "dfbtext"; ta.rows = 2; ta.maxLength = 300; ta.placeholder = _t("무엇이 쓸모 있었고, 무엇이 아쉬웠나요? (선택)"); ta.setAttribute("aria-label", _t("한 줄 의견"));
+        var fbb = mk("button", "btn sm", _t("의견 보내기")); fbb.type = "button"; fbb.id = "dfbsend";
+        fbb.addEventListener("click", function () { var t = ta.value.trim(); if (!t) { ta.focus(); return; } send({ t: "kpi", n: "feedback", v: cur.v, text: t }); });
+        fb.appendChild(ta); var fr = mk("div", "dfbrow"); fr.appendChild(mk("small", "", _t("운영자만 봅니다. 문서 내용이나 개인정보는 적지 마세요."))); fr.appendChild(fbb); fb.appendChild(fr);
+        box.appendChild(fb);
+      } else if (fbDone[cur.v]) box.appendChild(mk("p", "hint", _t("의견 고마워요. 다음 개선에 반영할게요.")));
       var cb = mk("div", "dcmp");
       if (cmp && cmp.v === cur.v) {
         /* 블라인드 비교: 어느 쪽이 여러 AI 결과인지 숨기고 A/B 순서를 버전마다 무작위로 섞는다. 투표 뒤에 공개한다 */
@@ -2141,10 +2162,25 @@ body { font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,-
   var runs = [], curRun = null, runTimer = null;
   var RUNKIND = { chat: "자유 대화", review: "검토" }, RUNSTAT = { running: "진행 중", done: "완료", failed: "실패", cancelled: "멈춤", replaced: "새 요청으로 바뀜" };
   function runKindLabel(k) { var id = String(k || "").replace(/^mode:/, ""); return RUNKIND[k] ? _t(RUNKIND[k]) : MODEINFO[id] ? MODEINFO[id].label : id; }
+  var runTick = null;
+  /* 진행 문구: 검토는 단계(검토자 n/총, 편집장 종합)를, 그 밖에는 'AI가 작업 중'을 경과 시간과 함께 보여 준다 */
+  function runText() {
+    var r = curRun; if (!r) return;
+    var sec = Math.max(0, Math.round((Date.now() - (r.startedLocal || Date.now())) / 1000)), pg = r.progress, t;
+    if (pg && pg.phase === "editor") t = _t("검토 {d}/{n} 완료 · 편집장이 검토 카드를 쓰는 중", { d: pg.done, n: pg.total });
+    else if (pg) t = _t("검토자 {n}명이 따로 읽는 중 · {d}명 완료", { n: pg.total, d: pg.done });
+    else t = _t("AI가 작업 중");
+    $("runtxt").textContent = t + " · " + _t("{s}초", { s: sec });
+  }
   function onRun(r) {
     clearTimeout(runTimer);
-    if (r && r.status === "running") { curRun = r; runTimer = setTimeout(function () { if (curRun && curRun.id === r.id) $("runbar").hidden = false; }, 1200); }
-    else { $("runbar").hidden = true; if (r) { if (curRun && curRun.id === r.id) curRun = null; runs = runs.filter(function (x) { return x.id !== r.id; }).concat([r]).slice(-10); renderStats(); } }
+    if (r && r.status === "running") {
+      r.startedLocal = curRun && curRun.id === r.id ? curRun.startedLocal : Date.now();
+      curRun = r; runText();
+      clearInterval(runTick); runTick = setInterval(runText, 1000);
+      if ($("runbar").hidden) runTimer = setTimeout(function () { if (curRun && curRun.id === r.id) $("runbar").hidden = false; }, r.progress ? 0 : 1200);
+    }
+    else { clearInterval(runTick); $("runbar").hidden = true; if (r) { if (curRun && curRun.id === r.id) curRun = null; runs = runs.filter(function (x) { return x.id !== r.id; }).concat([r]).slice(-10); renderStats(); } }
   }
   $("runstop").addEventListener("click", function () { send({ t: "cancelRun" }); $("runbar").hidden = true; });
   function renderStats() {
@@ -2433,6 +2469,7 @@ body { font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,-
       else { dropTyping(); if (m.who) showTyping(m.who); }
       setLive();
     }
+    else if (m.t === "feedbackOk") { fbDone[m.v] = true; renderDeliv(); toast(_t("의견을 보냈습니다.")); }
     else if (m.t === "shared") { showShared(m); openInfo("deliv"); toast(_t("공유 링크를 만들었습니다.")); }
     else if (m.t === "assetfile") {
       var nm = String(m.asset.name || "asset").replace(/[^\w가-힣-]+/g, "_").slice(0, 30) || "asset";

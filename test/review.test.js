@@ -51,6 +51,9 @@ const check = (n, c, d) => { res.push(c); console.log((c ? 'PASS ' : 'FAIL ') + 
     check('shared review card renders headings and lists (not raw markdown)', /<h3>합의된 문제<\/h3>/.test(page) && /<li>목적 없음<\/li>/.test(page) && !page.includes('## 합의된'), page.slice(0, 200));
     check('shared review card ends with "review my document too" (plus plan, no ad banner)', page.includes('href="/?mode=review&amp;ref=share"') && page.includes('내 문서도 검토받기') && !page.includes('class="badge"'), '');
     check('shared review card is titled as a review card', /<title>검토 카드<\/title>/.test(page));
+    // 파일럿 한 줄 의견: 존재하는 버전에만, 버전당 한 번, 300자까지
+    let f0 = ev.length; s({ t: 'kpi', n: 'feedback', v: 999, text: '없는 버전' }); s({ t: 'kpi', n: 'feedback', v: dv.deliv.v, text: '가'.repeat(500) }); s({ t: 'kpi', n: 'feedback', v: dv.deliv.v, text: '두 번째' }); await sleep(400);
+    check('feedback accepted once per existing version only', ev.slice(f0).filter(e => e.t === 'feedbackOk').length === 1, ev.slice(f0).filter(e => e.t === 'feedbackOk').length);
     // 짧은 추가 요청은 같은 문서를 계속 본다
     log.length = 0; s({ t: 'msg', text: '고친 버전 전체를 다시 써줘' }); await sleep(2500);
     check('short follow-up keeps reviewing the same document', log.length >= 1 && log.every(l => l.sys.includes('끝문장QQQ')), log.length);

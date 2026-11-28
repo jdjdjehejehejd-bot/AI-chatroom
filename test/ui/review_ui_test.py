@@ -10,8 +10,15 @@ with sync_playwright() as p:
     fl=pg.inner_text("#jflow"); check("flow shows reviewer roles", all(x in fl for x in ["논리검토자","근거검토자","편집장"]), fl)
     pg.fill("#jname","Ann"); pg.check("#jconsent",force=True); pg.click("#jgo"); pg.wait_for_selector("#room:not([hidden])"); pg.wait_for_timeout(400)
     check("composer accepts a whole document (8000) in review mode", pg.evaluate("document.getElementById('text').maxLength")==8000)
+    check("review room says where the document goes before pasting", "외부 AI 제공사로 전송" in pg.inner_text("#log"), pg.inner_text("#log")[:200])
+    pg.click("#revsample"); pg.wait_for_timeout(100)
+    check("'try a sample document' fills the composer with a real document", pg.input_value("#text").startswith("제목: 사내 점심 배달") and "\n\n배경:" in pg.input_value("#text"))
     doc="보고서 초안입니다. "+"본문 문장입니다. "*200
-    pg.fill("#text",doc); pg.keyboard.press("Enter"); pg.wait_for_timeout(4000)
+    pg.fill("#text",doc); pg.keyboard.press("Enter")
+    try: pg.wait_for_selector("#runbar:not([hidden])", timeout=2500); prog=pg.inner_text("#runtxt")
+    except Exception: prog=""
+    check("while reviewing, progress shows reviewers and elapsed time", ("검토자" in prog or "편집장" in prog) and "초" in prog, prog)
+    pg.wait_for_timeout(4000)
     body=pg.inner_text("body"); check("review card reaches the deliverable panel", "합의된 문제" in body and "고친 버전" in body, body[-300:])
     check("the long document was posted whole", len(doc)>1000 and pg.inner_text("#log").count("본문 문장입니다")>=200, pg.inner_text("#log").count("본문 문장입니다"))
     pg.click('#seg [data-go="deliv"]'); pg.wait_for_timeout(150)

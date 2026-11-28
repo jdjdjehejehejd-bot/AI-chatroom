@@ -10,6 +10,7 @@ h1{font-size:20px}input,button,select{font:inherit;padding:8px 10px;border:1px s
 <div class="row"><input id="tok" type="password" placeholder="ADMIN_TOKEN" autocomplete="off" style="flex:1;min-width:200px"><select id="st"><option value="open">처리 대기</option><option value="all">전체</option></select><button class="p" id="go">불러오기</button></div>
 <p class="m" id="msg"></p><div id="list"></div>
 <h2 style="font-size:16px;margin-top:28px">실행 계획 관문 <span class="m">(계획 문서의 기준, 표본이 작으면 참고만)</span></h2><button id="gtgo">관문 보기</button><div id="gates"></div>
+<h2 style="font-size:16px;margin-top:28px">파일럿 한 줄 의견 <span class="m">(방·이름 없이 흐름·점수만, 90일 보관)</span></h2><button id="fbgo">의견 보기</button><div id="fb"></div>
 <h2 style="font-size:16px;margin-top:28px">사용 집계 <span class="m">(날짜별 횟수만 기록, 방·사용자·대화 내용 없음)</span></h2><button id="evgo">집계 보기</button><div id="ev" style="overflow-x:auto;margin-top:8px"></div></main>
 <script>
 var $=function(i){return document.getElementById(i)};try{$("tok").value=sessionStorage.getItem("adm")||""}catch(e){}
@@ -28,9 +29,12 @@ var pct=function(x){return x==null?"–":Math.round(x*100)+"%"};
 $("gtgo").onclick=function(){api("/admin/events").then(function(r){if(r.status===401){$("msg").textContent="토큰이 올바르지 않습니다.";return null}return r.json()}).then(function(j){if(!j)return;var G=j.kpi.gates,T=G.thresholds,box=$("gates");box.textContent="";
  var rows=[["0. 운영 기반","저장소 "+(G.g0.persistent?"있음":"없음")+" · 유료 호출 "+G.g0.paidCalls+"건(기준 "+T.g0.minCalls+") · 성공률 "+pct(G.g0.successRate)+"(기준 "+pct(T.g0.minSuccess)+")",G.g0.pass],
   ["1. 검토실 파일럿","평가 "+G.g1.rated+"건(기준 "+T.g1.minRated+") · 4~5점 "+pct(G.g1.usefulRate)+"(기준 "+pct(T.g1.minUseful)+") · 검토 카드 "+G.g1.cards+"개 중 복사·공유 "+pct(G.g1.adoptRate)+"(기준 "+pct(T.g1.minAdopt)+")",G.g1.pass],
+  ["   파일럿 초대","초대 링크(ref=pilot)로 만든 방 "+G.g1.pilotRooms+" · 첫 작업 완료 "+G.g1.pilotDone+" · 검토 의견 "+G.g1.feedback+"건",G.g1.pilotDone>0],
   ["2. 결과물·공유","공유 페이지 열람 "+G.g2.views+" → 새 방 "+G.g2.rooms+" → 첫 작업 완료 "+G.g2.completed,G.g2.pass],
   ["3. 원가","유료 호출 "+G.g3.paidCalls+" · 단가 없음 "+G.g3.unpriced+" · 토큰 미보고 "+G.g3.tokMissing+" · 유료 실패 "+G.g3.paidFailed+" · 쓸모 있는 작업당 "+(G.g3.perUsefulUsd==null?"–":"$"+G.g3.perUsefulUsd),G.g3.pass]];
  var d=document.createElement("div");d.className="r g";rows.forEach(function(r){var a=document.createElement("b");a.textContent=r[0];var b=document.createElement("span");b.textContent=r[1];var c=document.createElement("span");c.className=r[2]?"ok":"no";c.textContent=r[2]?"통과":"아직";d.appendChild(a);d.appendChild(b);d.appendChild(c)});box.appendChild(d);
  var ks=Object.keys(G.runs);if(ks.length){var t=document.createElement("div");t.className="r";var h=document.createElement("div");h.className="m";h.textContent="Run 평균(종류별)";t.appendChild(h);ks.forEach(function(k){var x=G.runs[k],l=document.createElement("div");l.textContent=k+": "+x.n+"회 · 호출 "+x.avgCalls+" · "+x.avgSec+"초"+(x.avgCostUsd!=null?" · $"+x.avgCostUsd:"");t.appendChild(l)});box.appendChild(t)}})};
+$("fbgo").onclick=function(){api("/admin/feedback").then(function(r){if(r.status===401){$("msg").textContent="토큰이 올바르지 않습니다.";return null}return r.json()}).then(function(j){if(!j)return;var box=$("fb");box.textContent="";if(!j.feedback.length){box.textContent="아직 없습니다.";return}
+ j.feedback.forEach(function(x){var d=document.createElement("div");d.className="r";var m=document.createElement("div");m.className="m";m.textContent=new Date(x.ts).toLocaleString()+" · "+x.flow+(x.cohort?" · "+x.cohort:"")+" · 점수 "+(x.rating||"–");d.appendChild(m);var t=document.createElement("div");t.className="t";t.textContent=x.text;d.appendChild(t);box.appendChild(d)})})};
 $("go").onclick=load;$("st").onchange=load;if($("tok").value)load();
 </script></body></html>`;

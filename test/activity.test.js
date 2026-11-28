@@ -24,6 +24,9 @@ const check = (n, c, d) => { res.push(c); console.log((c ? 'PASS ' : 'FAIL ') + 
     const meta = () => ev.filter(e => e.t === 'meta').pop() || {};
     const aiMsgs = from => ev.slice(from).filter(e => e.t === 'msg' && e.msg.kind === 'ai').length;
     check('new rooms start at "normal" activity', meta().activity === 'normal', meta().activity);
+    /* AI 초대 알림에 대한 반응이 다 끝난 뒤에 센다(느린 환경에서 늦게 온 인사가 섞이던 문제) */
+    const quiet = async () => { let n = -1; for (let i = 0; i < 40 && n !== ev.length; i++) { n = ev.length; await sleep(300); } };
+    await quiet();
     // 보통: 사람 말 하나에 AI 말 10번에서 멈춘다(안전선 20보다 먼저)
     let e0 = ev.length; s({ t: 'msg', text: '얘기해 봐' }); await sleep(3500);
     check('normal: AIs stop at 10 lines per human line', aiMsgs(e0) === 10, aiMsgs(e0));
