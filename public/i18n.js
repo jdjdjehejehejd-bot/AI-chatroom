@@ -843,7 +843,13 @@
 ["판정 카드", "Verdict card", "判定カード", "裁定卡片", "Tarjeta de veredicto"],
 ["웹페이지", "Web page", "ウェブページ", "网页", "Página web"],
 ["코드", "Code", "コード", "代码", "Código"],
-["열기", "Open", "開く", "打开", "Abrir"]
+["열기", "Open", "開く", "打开", "Abrir"],
+["공유 링크의 {m} 방으로 시작합니다.", "Starting the {m} room from the shared link.", "共有リンクの{m}ルームで始めます。", "将以共享链接的 {m} 房间开始。", "Se empezará con la sala {m} del enlace compartido."],
+["내가 만든 방 구성 파일(.json)로 시작", "Start from my room setup file (.json)", "自作のルーム構成ファイル(.json)で始める", "用我的房间配置文件(.json)开始", "Empezar con mi archivo de configuración (.json)"],
+["결과물", "Result", "成果物", "结果", "Resultado"],
+["합의된 문제 {n}", "Agreed issues {n}", "合意した問題 {n}", "一致的问题 {n}", "Problemas acordados {n}"],
+["갈리는 문제 {n}", "Disputed issues {n}", "意見が分かれる問題 {n}", "有分歧的问题 {n}", "Problemas en disputa {n}"],
+["카드 열기", "Open card", "カードを開く", "打开卡片", "Abrir tarjeta"]
 ];
   function pick() {
     var c = null, q = /[?&]lang=([a-z]{2})/.exec(location.search);

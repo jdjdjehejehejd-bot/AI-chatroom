@@ -7,8 +7,8 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=["--no-sandbox"]); errs=[]
     A=b.new_page(locale="ko-KR", bypass_csp=True, viewport={"width":1280,"height":800}); A.on("pageerror",lambda e:errs.append(str(e)))
     A.goto(B1+"/")
-    check("mode cards present", A.locator("input[name=jmode]").count()==7 and not A.is_visible("#jassetbox"))
-    A.check("input[name=jmode][value=code]"); check("flow shown", "리뷰어" in A.inner_text("#jflow"))
+    check("only review, group chat and asset file are offered", A.locator("input[name=jmode]").count()==3 and not A.is_visible("#jassetbox"))
+    A.goto(B1+"/?mode=code"); A.wait_for_selector("#jgo"); check("flow shown", "리뷰어" in A.inner_text("#jflow"))
     A.fill("#jname","Ben"); A.check("#jconsent",force=True); A.click("#jgo"); A.wait_for_selector("#room:not([hidden])")
     check("free: code room has 4 AIs", A.locator("#ais .ai-item").count()==4, A.locator("#ais .ai-item").count())
     check("title Code", A.inner_text("#rtitle")=="Code")

@@ -20,7 +20,7 @@ with sync_playwright() as p:
     pg.click("#gwho a.ghconn");pg.wait_for_selector("#gwho:not([hidden])");pg.wait_for_timeout(500)
     check("after OAuth round-trip: still email account + GitHub connected @octo","이메일" in pg.inner_text("#gwho") and "@octo" in pg.inner_text("#gwho"),pg.inner_text("#gwho"))
     pg.select_option if False else None
-    pg.check("input[name=jmode][value=code]");pg.check("#jconsent",force=True); pg.click("#jgo");pg.wait_for_selector("#room:not([hidden])")
+    pg.goto(pg.url.split("?")[0].rstrip("/")+"/?mode=code");pg.wait_for_selector("#gwho:not([hidden])");pg.check("#jconsent",force=True); pg.click("#jgo");pg.wait_for_selector("#room:not([hidden])")
     pg.click('#seg [data-go=settings]');check("settings account section shows connection","@octo" in pg.inner_text("#acct"),pg.inner_text("#acct"))
     pg.click('#seg [data-go=deliv]');check("gist buttons hidden until deliverable? visible when connected",pg.locator("#gistres").is_visible())
     pg.fill("#text","간단한 함수");pg.press("#text","Enter");pg.wait_for_selector('#delivbox .dmeta',timeout=20000)

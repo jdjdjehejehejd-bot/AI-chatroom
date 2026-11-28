@@ -1,0 +1,4 @@
+Pretendard (https://github.com/orioncactus/pretendard) — SIL Open Font License 1.1.
+Copyright (c) 2021, Kil Hyung-jin, with Reserved Font Name Pretendard.
+This folder holds the KS X 1001 subset woff2 files from the pretendard npm package v1.3.9.
+Full license text: https://openfontlicense.org/open-font-license-official-text/

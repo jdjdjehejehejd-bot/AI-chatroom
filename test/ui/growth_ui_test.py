@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.goto(B+"/");pg.wait_for_selector("#gbox:not([hidden])")
     pg.click("#embtn");pg.fill("#emaddr","ben@example.com");pg.click("#emsend");pg.wait_for_selector("#emcodewrap:not([hidden])");time.sleep(.3)
     code=re.findall(r"코드: (\d{6})",open("growth_server.log").read())[-1];pg.fill("#emcode",code);pg.click("#emverify");pg.wait_for_selector("#gwho:not([hidden])")
-    pg.check("input[name=jmode][value=brainstorm]");agree(pg); pg.click("#jgo");pg.wait_for_selector("#room:not([hidden])")
+    pg.goto(B+"/?mode=brainstorm");pg.wait_for_selector("#gwho:not([hidden])");agree(pg); pg.click("#jgo");pg.wait_for_selector("#room:not([hidden])")
     check("credits chip shows 0 used of 60","60/60" in pg.inner_text("#crtxt"),pg.inner_text("#crtxt"))
     pg.fill("#text","새 앱 아이디어");pg.press("#text","Enter");pg.wait_for_function("document.querySelector('#crtxt').innerText.indexOf('60/60')<0",timeout=10000)
     check("credits decrease after AI call","60/60" not in pg.inner_text("#crtxt"),pg.inner_text("#crtxt"))

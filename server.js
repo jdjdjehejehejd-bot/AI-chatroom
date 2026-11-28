@@ -2472,8 +2472,10 @@ function handle(ws, m) {
 
 /* ---------- HTTP / WS ---------- */
 const { sharePage, esc } = require('./lib/share-page');   // 공유 페이지 렌더링은 lib/share-page.js
-const PAGE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' ws: wss: https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'";
-const STATIC = { '/manifest.webmanifest': ['application/manifest+json', 3600], '/sw.js': ['text/javascript; charset=utf-8', 0], '/icon.svg': ['image/svg+xml', 86400], '/icon-192.png': ['image/png', 86400], '/icon-512.png': ['image/png', 86400], '/i18n.js': ['text/javascript; charset=utf-8', 300], '/icon-maskable-512.png': ['image/png', 86400] };
+const PAGE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' ws: wss: https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'";
+const STATIC = { '/manifest.webmanifest': ['application/manifest+json', 3600], '/sw.js': ['text/javascript; charset=utf-8', 0], '/icon.svg': ['image/svg+xml', 86400], '/icon-192.png': ['image/png', 86400], '/icon-512.png': ['image/png', 86400], '/i18n.js': ['text/javascript; charset=utf-8', 300], '/icon-maskable-512.png': ['image/png', 86400],
+  /* Pretendard(OFL-1.1) 한글 2,350자 부분집합, 굵기 4종. 외부 글꼴 서버에 의존하지 않는다 */
+  '/fonts/Pretendard-Regular.subset.woff2': ['font/woff2', 2592000], '/fonts/Pretendard-Medium.subset.woff2': ['font/woff2', 2592000], '/fonts/Pretendard-SemiBold.subset.woff2': ['font/woff2', 2592000], '/fonts/Pretendard-Bold.subset.woff2': ['font/woff2', 2592000] };
 const server = http.createServer(async (req, res) => {
   const u = req.url.split('?')[0];
   res.setHeader('x-content-type-options', 'nosniff'); res.setHeader('referrer-policy', 'same-origin'); res.setHeader('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=()');

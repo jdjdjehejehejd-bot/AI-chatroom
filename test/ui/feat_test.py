@@ -12,7 +12,7 @@ with sync_playwright() as p:
     def page(): 
         x=b.new_page(locale="ko-KR", bypass_csp=True, viewport={"width":1280,"height":800}); x.on("pageerror",lambda e:errs.append(str(e))); return x
     # FREE: make mode
-    A=page(); A.goto(B1+"/"); A.check("input[name=jmode][value=make]"); A.fill("#jname","Ben"); A.check("#jconsent",force=True); A.click("#jgo"); A.wait_for_selector("#room:not([hidden])")
+    A=page(); A.goto(B1+"/?mode=make"); A.fill("#jname","Ben"); A.check("#jconsent",force=True); A.click("#jgo"); A.wait_for_selector("#room:not([hidden])")
     A.click('#seg [data-go=settings]')
     check("free: pipeline editor locked", A.is_disabled("#pipeapply") and A.is_visible("#pipelock"))
     A.fill("#bname","관저 로스터리"); A.evaluate("document.getElementById('bprimary').value='#aa3300'"); A.click("#bsave"); A.wait_for_timeout(300)
