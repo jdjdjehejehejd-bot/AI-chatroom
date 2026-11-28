@@ -828,7 +828,22 @@
 ["운영자만 봅니다. 문서 내용이나 개인정보는 적지 마세요.", "Only the operator sees this. Don't include document content or personal information.", "運営者だけが見ます。文書の内容や個人情報は書かないでください。", "只有运营者能看到。请勿填写文档内容或个人信息。", "Solo lo ve el operador. No incluyas el contenido del documento ni datos personales."],
 ["의견 고마워요. 다음 개선에 반영할게요.", "Thanks for the feedback. We'll use it in the next improvements.", "フィードバックありがとうございます。次の改善に活かします。", "感谢你的意见，我们会用于后续改进。", "Gracias por tu comentario. Lo tendremos en cuenta en las próximas mejoras."],
 ["의견을 보냈습니다.", "Feedback sent.", "フィードバックを送りました。", "意见已发送。", "Comentario enviado."],
-["검토받을 문서를 붙여 넣으세요", "Paste the document you want reviewed", "レビューしてほしい文書を貼り付けてください", "粘贴需要审阅的文档", "Pega el documento que quieres revisar"]
+["검토받을 문서를 붙여 넣으세요", "Paste the document you want reviewed", "レビューしてほしい文書を貼り付けてください", "粘贴需要审阅的文档", "Pega el documento que quieres revisar"],
+["문서 검토받기", "Get a document reviewed", "文書をレビューしてもらう", "审阅文档", "Revisar un documento"],
+["AI 단톡방", "AI group chat", "AIグループチャット", "AI 群聊", "Chat grupal con IA"],
+["기획서·보고서·이메일 초안", "Proposals, reports, email drafts", "企画書・報告書・メール下書き", "方案、报告、邮件草稿", "Propuestas, informes, borradores de correo"],
+["AI 셋이 대화를 보고 알아서 끼어드는 단체방", "A group chat where three AIs read along and jump in on their own", "3人のAIが会話を見て自分から加わるグループチャット", "三个 AI 看着对话自己插话的群聊", "Un chat grupal donde tres IA leen la conversación e intervienen por su cuenta"],
+["귓속말·멘션·초대", "Whispers, mentions, invites", "ささやき・メンション・招待", "私聊、@提及、邀请", "Susurros, menciones, invitaciones"],
+["다른 작업", "Other tasks", "その他の作業", "其他任务", "Otras tareas"],
+["방 종류", "Room type", "ルームの種類", "房间类型", "Tipo de sala"],
+["무엇을 할지 고르고 이름만 적으면 바로 시작해요.", "Pick what you want to do, enter a name, and start.", "やることを選んで名前を入れればすぐ始められます。", "选好要做的事，填上名字就能开始。", "Elige qué quieres hacer, escribe un nombre y empieza."],
+["마크다운 보기", "View Markdown", "Markdownを見る", "查看 Markdown", "Ver Markdown"],
+["문서로 보기", "View as document", "文書として見る", "以文档查看", "Ver como documento"],
+["검토 카드", "Review card", "レビューカード", "审阅卡片", "Tarjeta de revisión"],
+["판정 카드", "Verdict card", "判定カード", "裁定卡片", "Tarjeta de veredicto"],
+["웹페이지", "Web page", "ウェブページ", "网页", "Página web"],
+["코드", "Code", "コード", "代码", "Código"],
+["열기", "Open", "開く", "打开", "Abrir"]
 ];
   function pick() {
     var c = null, q = /[?&]lang=([a-z]{2})/.exec(location.search);
