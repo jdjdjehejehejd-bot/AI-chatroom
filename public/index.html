@@ -2679,7 +2679,7 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
   }
   function showShared(m) {
     var box = $("sharebox"); box.textContent = "";
-    var url = "https://ai-chatroom-jdjdjehejehejd-bot.onrender.com" + m.url, f = mk("input", "field mono"); f.value = url; f.readOnly = true; f.style.marginTop = "10px"; f.setAttribute("aria-label", _t("공유 링크"));
+    var url = location.origin + m.url, f = mk("input", "field mono"); f.value = url; f.readOnly = true; f.style.marginTop = "10px"; f.setAttribute("aria-label", _t("공유 링크"));
     f.addEventListener("focus", function () { f.select(); });
     var b = mk("button", "btn sm", _t("링크 복사")); b.type = "button"; b.style.marginTop = "8px"; b.id = "copyshare";
     b.addEventListener("click", function () { try { navigator.clipboard.writeText(url).then(function () { toast(_t("링크를 복사했습니다.")); }, function () { f.select(); }); } catch (e) { f.select(); } });
@@ -2967,7 +2967,7 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
   $("text").addEventListener("input", autosize);
   $("text").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(); } });
   $("invite").addEventListener("click", function () {
-    var url = "https://ai-chatroom-jdjdjehejehejd-bot.onrender.com/?room=" + encodeURIComponent(roomId), fail = function () { toast(url); };
+    var url = location.origin + location.pathname + "?room=" + roomId, fail = function () { toast(url); };
     try { navigator.clipboard.writeText(url).then(function () { toast(_t("초대 링크를 복사했습니다.")); }, fail); } catch (e) { fail(); }
   });
   /* 사용자 본인 무료 키 안내. 모델 ID와 한도는 제공사가 자주 바꾸므로 추천값일 뿐이고 사용자가 고칠 수 있다(2026-11 확인, 2차 자료 포함) */
