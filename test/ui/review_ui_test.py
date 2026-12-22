@@ -13,12 +13,16 @@ with sync_playwright() as p:
     check("review room says where the document goes before pasting", "외부 AI 제공사로 전송" in pg.inner_text("#log"), pg.inner_text("#log")[:200])
     pg.click("#revsample"); pg.wait_for_timeout(100)
     check("'try a sample document' fills the composer with a real document", pg.input_value("#text").startswith("제목: 사내 점심 배달") and "\n\n배경:" in pg.input_value("#text"))
+    rts=pg.locator("#chips button.rt").all_inner_texts(); check("review room offers document types", rts==["자동","자기소개서","업무 보고서","제안서·기획서","공지·이메일"], rts)
+    pg.click('#chips button.rt[data-rtype="report"]'); pg.wait_for_timeout(100)
+    check("picking a type marks it", pg.get_attribute('#chips button.rt[data-rtype="report"]',"aria-pressed")=="true" and pg.get_attribute('#chips button.rt[data-rtype=""]',"aria-pressed")=="false")
     doc="보고서 초안입니다. "+"본문 문장입니다. "*200
     pg.fill("#text",doc); pg.keyboard.press("Enter")
     try: pg.wait_for_selector("#runbar:not([hidden])", timeout=2500); prog=pg.inner_text("#runtxt")
     except Exception: prog=""
     check("while reviewing, progress shows reviewers and elapsed time", ("검토자" in prog or "편집장" in prog) and "초" in prog, prog)
     pg.wait_for_timeout(4000)
+    check("chosen type is kept after sending", pg.get_attribute('#chips button.rt[data-rtype="report"]',"aria-pressed")=="true")
     body=pg.inner_text("body"); check("review card reaches the deliverable panel", "합의된 문제" in body and "고친 버전" in body, body[-300:])
     check("tag text is not shown raw", "짚은 검토자" not in pg.inner_text("body"))
     allc=pg.locator(".rcs .all").all_inner_texts(); check("card message counts issues all three AIs flagged", any("세 AI가 모두 짚은 문제 1" in x for x in allc), allc)

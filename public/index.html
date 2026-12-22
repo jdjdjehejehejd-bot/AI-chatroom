@@ -907,6 +907,8 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
 /* @부르기 칩: 테두리 없는 글자 버튼 */
 #chips button { border:0 !important; background:transparent !important; padding:2px 6px; min-height:24px; font-size:13px; color:var(--muted); box-shadow:none; }
 #chips button:hover { color:var(--ink); }
+#chips .rtlabel { flex:none; align-self:center; font-size:12px; color:var(--muted); padding:0 2px 0 4px; }
+#chips button.rt.on { color:var(--pen) !important; font-weight:650; box-shadow:inset 0 -2px 0 var(--pen) !important; border-radius:0 !important; }
 /* 광고: 상자 대신 한 줄 */
 .adrow { border:0 !important; background:transparent !important; color:var(--muted); font-size:12px; }
 .adrow b { border:0 !important; background:transparent !important; font-weight:600; padding:0; }
@@ -2168,6 +2170,7 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
     else row.appendChild(mk("span", "", _tx(ad.text)));
     var log = $("log"); log.appendChild(row); log.scrollTop = log.scrollHeight; last = null;
   }
+  var RTYPES = [["", "자동"], ["cover", "자기소개서"], ["report", "업무 보고서"], ["proposal", "제안서·기획서"], ["notice", "공지·이메일"]], rtype = "", rtypeSrv = "";
   var REVIEW_SAMPLE = "제목: 사내 점심 배달 서비스 도입 제안\n\n배경: 직원 설문에서 응답자의 대부분이 점심 식사 장소가 부족하다고 답했다. 근처 식당은 12시에 붐벼 평균 대기 시간이 길다.\n\n제안: 다음 달부터 배달 업체 A와 계약해 매일 점심 도시락을 사무실로 받는다. 비용은 1인당 9,000원이며 회사가 절반을 부담한다. 연간 예산은 약 1억 원이 들 것으로 본다.\n\n기대 효과: 점심 시간이 줄어 업무 시간이 늘고 직원 만족도가 크게 오른다. 경쟁사들도 이미 비슷한 제도를 운영한다.\n\n요청: 이번 주 금요일까지 예산 승인을 부탁드린다.";
   function renderEmpty() {
     var log = $("log");
@@ -2327,6 +2330,16 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
         $("text").value = ""; autosize(); send({ t: "spectate", text: t });
       });
       chips.appendChild(sp);
+    }
+    if (s.mode && s.mode.id === "review") {
+      /* 검토실 문서 종류: 고르면 검토자들이 그 종류의 기준으로 본다(자기소개서·보고서·제안서·공지). 다음 문서를 보낼 때 함께 간다 */
+      var rk = s.id + ":" + (s.reviewType || ""); if (rk !== rtypeSrv) { rtypeSrv = rk; rtype = s.reviewType || ""; }   // 서버 값이 바뀔 때만 따른다(아직 안 보낸 선택은 지키기)
+      chips.appendChild(mk("span", "rtlabel", _t("문서 종류")));
+      RTYPES.forEach(function (r) {
+        var b = mk("button", "rt" + (rtype === r[0] ? " on" : ""), _t(r[1])); b.type = "button"; b.dataset.rtype = r[0]; b.setAttribute("aria-pressed", rtype === r[0] ? "true" : "false");
+        b.addEventListener("click", function () { rtype = r[0]; chips.querySelectorAll("button.rt").forEach(function (x) { var on = x.dataset.rtype === rtype; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); }); });
+        chips.appendChild(b);
+      });
     }
     if (s.ais.length && !s.mode) { var a2 = mk("button", "", _t("@모두")); a2.type = "button"; a2.addEventListener("click", function () { insertMention(_t("모두")); }); chips.appendChild(a2); }
     var cur = $("curasset"); cur.textContent = "";
@@ -2979,7 +2992,7 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
 
   /* 입력 */
   function autosize() { var t = $("text"); t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; $("send").disabled = !t.value.trim(); }
-  function sendText() { var t = $("text").value.trim(); if (!t) return; var sb = $("send"); sb.classList.remove("sent"); void sb.offsetWidth; sb.classList.add("sent"); setTimeout(function () { sb.classList.remove("sent"); }, 450); send({ t: "msg", text: swapMentions(t, false) }); $("text").value = ""; autosize(); }
+  function sendText() { var t = $("text").value.trim(); if (!t) return; var sb = $("send"); sb.classList.remove("sent"); void sb.offsetWidth; sb.classList.add("sent"); setTimeout(function () { sb.classList.remove("sent"); }, 450); var mm = { t: "msg", text: swapMentions(t, false) }; if (meta && meta.mode && meta.mode.id === "review") mm.docType = rtype; send(mm); $("text").value = ""; autosize(); }
   $("send").addEventListener("click", sendText);
   $("text").addEventListener("input", autosize);
   $("text").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(); } });

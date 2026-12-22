@@ -66,6 +66,16 @@ const check = (n, c, d) => { res.push(c); console.log((c ? 'PASS ' : 'FAIL ') + 
     const w2 = ev.slice(e0).filter(e => e.t === 'msg').map(e => e.msg.code || e.msg.who);
     check('one reviewer failing does not stop the run: others + 편집장 still produce the card', w2.includes('REVIEW_PARTIAL') && w2.includes('편집장') && !w2.includes('근거검토자') && ev.slice(e0).some(e => e.t === 'deliv' && e.deliv.by === '편집장'), JSON.stringify(w2));
     failWho = ''; delay = 0;
+    // 문서 종류: 고르면 검토자·편집장 모두 그 기준을 받고, 없는 종류는 무시한다
+    check('no document type by default (auto)', !log.some(l => l.sys.includes('문서 종류:')));
+    log.length = 0; s({ t: 'msg', text: doc.replace('끝문장QQQ', '끝문장SSS'), docType: 'cover' }); await sleep(2500);
+    const mt = ev.filter(e => e.t === 'meta').pop();
+    check('chosen document type reaches every reviewer and the editor', log.filter(l => l.who).length === 4 && log.filter(l => l.who).every(l => l.sys.includes('문서 종류: 자기소개서')), log.map(l => l.who).join(','));
+    check('meta reports the chosen document type', mt && mt.reviewType === 'cover', mt && mt.reviewType);
+    log.length = 0; s({ t: 'msg', text: '다시 봐줘', docType: 'hack' }); await sleep(2500);
+    check('unknown document type is ignored (keeps the previous one)', log.length >= 1 && log.filter(l => l.who).every(l => l.sys.includes('문서 종류: 자기소개서')) && ev.filter(e => e.t === 'meta').pop().reviewType === 'cover');
+    log.length = 0; s({ t: 'msg', text: '다시 봐줘', docType: '' }); await sleep(2500);
+    check('choosing auto removes the type guidance', log.length >= 1 && log.filter(l => l.who).every(l => !l.sys.includes('문서 종류:')));
     // 일반 방에서는 1000자 제한 유지
     s({ t: 'mode', id: 'brainstorm' }); await sleep(300); log.length = 0;
     s({ t: 'msg', text: doc }); await sleep(400);

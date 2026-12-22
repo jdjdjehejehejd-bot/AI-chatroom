@@ -851,7 +851,13 @@
 ["갈리는 문제 {n}", "Disputed issues {n}", "意見が分かれる問題 {n}", "有分歧的问题 {n}", "Problemas en disputa {n}"],
 ["카드 열기", "Open card", "カードを開く", "打开卡片", "Abrir tarjeta"],
 ["세 AI가 모두 짚은 문제 {n}", "Flagged by all three AIs {n}", "3つのAIすべてが指摘した問題 {n}", "三个 AI 都指出的问题 {n}", "Señalados por las tres IA {n}"],
-["AI {n}명이 짚음", "Flagged by {n} AIs", "{n}つのAIが指摘", "{n} 个 AI 指出", "Señalado por {n} IA"]
+["AI {n}명이 짚음", "Flagged by {n} AIs", "{n}つのAIが指摘", "{n} 个 AI 指出", "Señalado por {n} IA"],
+["문서 종류", "Document type", "文書の種類", "文档类型", "Tipo de documento"],
+["자동", "Auto", "自動", "自动", "Automático"],
+["자기소개서", "Cover letter", "自己紹介書", "求职自荐信", "Carta de presentación"],
+["업무 보고서", "Work report", "業務報告書", "工作报告", "Informe de trabajo"],
+["제안서·기획서", "Proposal · plan", "提案書・企画書", "提案书・策划书", "Propuesta · plan"],
+["공지·이메일", "Notice · email", "お知らせ・メール", "通知・邮件", "Aviso · correo"]
 ];
   function pick() {
     var c = null, q = /[?&]lang=([a-z]{2})/.exec(location.search);
