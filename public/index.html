@@ -767,6 +767,9 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
 .rcs span { display:inline-flex; align-items:center; gap:6px; }
 .rcs i { width:7px; height:7px; border-radius:50%; background:var(--pen); }
 .rcs .split i { background:var(--muted); }
+.rcs .all i { background:var(--pen); box-shadow:0 0 0 3px color-mix(in srgb, var(--pen) 25%, transparent); }
+.rcwho { display:inline-block; margin-left:2px; padding:0 8px; border-radius:10px; font-size:11.5px; line-height:19px; color:var(--muted); border:1px solid var(--line2); white-space:nowrap; vertical-align:1px; }
+.rcwho.all { color:var(--pen); border-color:var(--pen); font-weight:600; }
 .rca { display:flex; border-top:1px solid var(--ai-line); }
 .rca button { flex:1; min-height:44px; border:0; background:transparent; font:600 14px/1 var(--ui); color:var(--ink); cursor:pointer; }
 .rca button + button { border-left:1px solid var(--ai-line); }
@@ -2034,6 +2037,13 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
   /* 검토 카드를 대화 안의 카드 메시지로: 한 줄 평가, 합의·갈림 개수, [카드 열기] [고친 버전 복사] (메신저의 알림 카드처럼) */
   function mdSection(t, re) { var m = new RegExp("(^|\\n)#{1,4}\\s*(?:\\*\\*)?(?:" + re + ")[^\\n]*\\n([\\s\\S]*?)(?=\\n#{1,4}\\s|$)").exec(String(t || "")); return m ? m[2].trim() : ""; }
   function bulletCount(t) { var n = 0; String(t).split("\n").forEach(function (l) { if (/^\s*(?:[-*•]|\d+[.)])\s+/.test(l) && !/^\s*(?:[-*•]|\d+[.)])\s*없음/.test(l)) n++; }); return n; }
+  /* 합의된 문제 줄 끝의 '(짚은 검토자: 논리·근거)'를 떼어 몇 명의 AI가 같은 문제를 짚었는지 보여 준다(lib/chat-text.js whoTag와 같은 규칙) */
+  function whoTag(line) {
+    var m = /\s*[(（]\s*짚은\s*검토자\s*[:：]\s*([^)）]+)[)）]\s*$/.exec(String(line || ""));
+    if (!m) return { text: String(line || ""), who: [] };
+    var seen = {}, who = m[1].split(/[·,、/\s]+/).map(function (x) { return x.replace(/검토자$/, "").trim(); }).filter(function (x) { if (!x || seen[x]) return false; seen[x] = 1; return true; }).slice(0, 6);
+    return { text: String(line).slice(0, m.index), who: who };
+  }
   function reviewCardMsg(body) {
     var card = mk("div", "rcmsg"), head = mk("div", "rch");
     head.appendChild(mk("span", "rci", "")); head.appendChild(mk("b", "", _t("검토 카드"))); card.appendChild(head);
@@ -2042,6 +2052,8 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
     var stats = mk("div", "rcs"), na = bulletCount(mdSection(body, "합의된 문제")), ns = bulletCount(mdSection(body, "갈리는 문제"));
     var a = mk("span", "agree"); a.appendChild(mk("i")); a.appendChild(document.createTextNode(_t("합의된 문제 {n}", { n: na }))); stats.appendChild(a);
     var b2 = mk("span", "split"); b2.appendChild(mk("i")); b2.appendChild(document.createTextNode(_t("갈리는 문제 {n}", { n: ns }))); stats.appendChild(b2);
+    var nall = 0; mdSection(body, "합의된 문제").split("\n").forEach(function (l) { if (whoTag(l).who.length >= 3) nall++; });
+    if (nall) { var c3 = mk("span", "all"); c3.appendChild(mk("i")); c3.appendChild(document.createTextNode(_t("세 AI가 모두 짚은 문제 {n}", { n: nall }))); stats.insertBefore(c3, stats.firstChild); }
     card.appendChild(stats);
     var act = mk("div", "rca"), open = mk("button", "rcopen", _t("카드 열기")); open.type = "button";
     open.addEventListener("click", function () { dview = "preview"; openInfo("deliv"); renderDeliv(); });
@@ -2384,7 +2396,12 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
         if (review && lvl >= 2) { var k = ""; RCSEC.forEach(function (r) { if (!k && r[0].test(title)) k = r[1]; }); sec = mk("section", "rc-" + (k || "other")); root.appendChild(sec); sec.appendChild(mk("h3", "", title)); return; }
         sec.appendChild(mk(lvl === 1 ? "h2" : "h3", "", title)); return;
       }
-      if (li) { para = null; if (!list) { list = mk(/^\s*\d/.test(l) ? "ol" : "ul"); sec.appendChild(list); } var it = mk("li"); mdInline(it, li[1]); list.appendChild(it); return; }
+      if (li) {
+        para = null; if (!list) { list = mk(/^\s*\d/.test(l) ? "ol" : "ul"); sec.appendChild(list); }
+        var it = mk("li"), w = review ? whoTag(li[1]) : { text: li[1], who: [] }; mdInline(it, w.text);
+        if (w.who.length) { var wc = mk("span", "rcwho" + (w.who.length >= 3 ? " all" : ""), _t("AI {n}명이 짚음", { n: w.who.length })); wc.title = w.who.join(", "); it.appendChild(document.createTextNode(" ")); it.appendChild(wc); }
+        list.appendChild(it); return;
+      }
       if (!l.trim()) { flush(); return; }
       list = null;
       if (!para) { para = mk("p"); sec.appendChild(para); } else para.appendChild(mk("br"));

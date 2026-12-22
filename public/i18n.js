@@ -849,7 +849,9 @@
 ["결과물", "Result", "成果物", "结果", "Resultado"],
 ["합의된 문제 {n}", "Agreed issues {n}", "合意した問題 {n}", "一致的问题 {n}", "Problemas acordados {n}"],
 ["갈리는 문제 {n}", "Disputed issues {n}", "意見が分かれる問題 {n}", "有分歧的问题 {n}", "Problemas en disputa {n}"],
-["카드 열기", "Open card", "カードを開く", "打开卡片", "Abrir tarjeta"]
+["카드 열기", "Open card", "カードを開く", "打开卡片", "Abrir tarjeta"],
+["세 AI가 모두 짚은 문제 {n}", "Flagged by all three AIs {n}", "3つのAIすべてが指摘した問題 {n}", "三个 AI 都指出的问题 {n}", "Señalados por las tres IA {n}"],
+["AI {n}명이 짚음", "Flagged by {n} AIs", "{n}つのAIが指摘", "{n} 个 AI 指出", "Señalado por {n} IA"]
 ];
   function pick() {
     var c = null, q = /[?&]lang=([a-z]{2})/.exec(location.search);

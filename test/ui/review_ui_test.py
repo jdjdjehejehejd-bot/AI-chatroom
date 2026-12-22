@@ -20,8 +20,11 @@ with sync_playwright() as p:
     check("while reviewing, progress shows reviewers and elapsed time", ("검토자" in prog or "편집장" in prog) and "초" in prog, prog)
     pg.wait_for_timeout(4000)
     body=pg.inner_text("body"); check("review card reaches the deliverable panel", "합의된 문제" in body and "고친 버전" in body, body[-300:])
+    check("tag text is not shown raw", "짚은 검토자" not in pg.inner_text("body"))
+    allc=pg.locator(".rcs .all").all_inner_texts(); check("card message counts issues all three AIs flagged", any("세 AI가 모두 짚은 문제 1" in x for x in allc), allc)
     check("the long document was posted whole", len(doc)>1000 and pg.inner_text("#log").count("본문 문장입니다")>=200, pg.inner_text("#log").count("본문 문장입니다"))
     pg.click('#seg [data-go="deliv"]'); pg.wait_for_timeout(150)
+    chips=pg.locator("#ddoc .rcwho").all_inner_texts(); check("agreed issues show how many AIs flagged them", "AI 3명이 짚음" in chips and "AI 2명이 짚음" in chips, chips)
     check("review card offers 'compare with original'", pg.is_visible("#dcompare"))
     pg.click("#dcompare"); pg.wait_for_timeout(200)
     cols=pg.locator("#dcmpbox .dcol"); t0=cols.nth(0).inner_text() if cols.count()==2 else ""; t1=cols.nth(1).inner_text() if cols.count()==2 else ""
