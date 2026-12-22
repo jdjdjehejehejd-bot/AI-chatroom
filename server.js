@@ -424,6 +424,7 @@ function computeKpi(ev, opts = {}) {
     adopted, adoptedPerVersion: ratio(adopted, g('deliverable_saved')),
     compare: (() => { const mu = g('compare_vote.multi'), si = g('compare_vote.single'), ti = g('compare_vote.tie'), n = mu + si + ti; return { runs: g('compare_run'), voted: n, multi: mu, single: si, tie: ti, multiBetterRate: ratio(mu, n), singleBetterRate: ratio(si, n) }; })(),
     ratings: rt,
+    reviewDocs: { auto: g('review_doc.auto'), cover: g('review_doc.cover'), report: g('review_doc.report'), proposal: g('review_doc.proposal'), notice: g('review_doc.notice') },
     returns: { d1: g('room_return.d1'), d2_7: g('room_return.d2_7'), d8p: g('room_return.d8p') },
     providerErrorRate: ratio(pre('call_err.'), realCalls),
     managed: { today: managedToday(), dailyCap: MANAGED_DAILY_CALLS || null, usdToday: Math.round(managedUsdToday() * 10000) / 10000, usdCap: MANAGED_DAILY_USD || null, blockedTotal: g('managed_blocked') },
@@ -742,7 +743,7 @@ function harvestDeliverable(room, ai, text) {
   /* 검토실 안전장치: 고친 버전에 원문에 없는 숫자가 있으면(대괄호 자리표시는 제외) 지어낸 수치일 수 있으므로 표시하고 알린다.
      실모델 QA: 편집장이 '응답률 78%, n=182', '463명'처럼 원문에 없는 수치를 사실처럼 써 넣었다 */
   if (room.deliv.src) {
-    const fixed = (/(^|\n)##\s*고친 버전[^\n]*\n([\s\S]*?)(?=\n##\s|$)/.exec(room.deliv.text) || [])[2] || '';
+    const fixed = (/(^|\n)#{1,4}\s*(?:\*\*)?고친 버전[^\n]*\n([\s\S]*?)(?=\n#{1,4}\s|$)/.exec(room.deliv.text) || [])[2] || '';
     const nums = t => (t.replace(/\[[^\]]*\]/g, ' ').match(/\d[\d,.]*\s*(%|퍼센트|명|원|억|만|천|분|시간|일|개월|년|곳|개|배|건)?/g) || []).map(x => x.replace(/[\s,]/g, '').replace(/\.$/, ''));
     const srcN = new Set(nums(room.deliv.src).map(x => x.replace(/\D+$/, '')));
     const novel = [...new Set(nums(fixed).filter(x => !srcN.has(x.replace(/\D+$/, ''))))].slice(0, 12);
@@ -2098,8 +2099,10 @@ function handle(ws, m) {
       /* 검토실에서는 문서를 통째로 붙여 넣으므로 공유 문서 한도까지 받는다. 300자 이상이면 새 검토 대상, 짧으면 같은 문서에 대한 추가 요청 */
       const text = cleanText(m.text, room.mode === 'review' ? LIMITS.doc : LIMITS.text);
       if (!text) return;
-      if (room.mode === 'review' && (text.length >= REVIEW_DOC_MIN || !room.reviewDoc)) room.reviewDoc = text;
+      const newDoc = room.mode === 'review' && (text.length >= REVIEW_DOC_MIN || !room.reviewDoc);
+      if (newDoc) room.reviewDoc = text;
       if (room.mode === 'review' && typeof m.docType === 'string' && (m.docType === '' || Object.prototype.hasOwnProperty.call(REVIEW_TYPES, m.docType)) && m.docType !== (room.reviewType || '')) { room.reviewType = m.docType; broadcast(room, meta(room)); }
+      if (newDoc) track('review_doc.' + (room.reviewType || 'auto'));   // 어떤 문서 종류를 검토받는지(파일럿 지표)
       addMsg(room, 'human', name, text, undefined, undefined, ws.user ? ws.user.sub : '');
       room.lastReq = text.slice(0, 1500);
       funnel(room, 'human_msg');

@@ -2061,7 +2061,7 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
     open.addEventListener("click", function () { dview = "preview"; openInfo("deliv"); renderDeliv(); });
     act.appendChild(open);
     var fixed = mdSection(body, "고친 버전");
-    if (fixed) { var cp = mk("button", "rccopy", _t("고친 버전 복사")); cp.type = "button"; cp.addEventListener("click", function () { try { navigator.clipboard.writeText(fixed).then(function () { toast(_t("복사했습니다.")); }, function () { toast(_t("복사하지 못했습니다.")); }); } catch (e) { toast(_t("복사하지 못했습니다.")); } }); act.appendChild(cp); }
+    if (fixed) { var cp = mk("button", "rccopy", _t("고친 버전 복사")); cp.type = "button"; cp.addEventListener("click", function () { try { navigator.clipboard.writeText(fixed).then(function () { if (deliv) send({ t: "kpi", n: "copy_success", v: deliv.v }); toast(_t("복사했습니다.")); }, function () { if (deliv) send({ t: "kpi", n: "copy_failed", v: deliv.v }); toast(_t("복사하지 못했습니다.")); }); } catch (e) { toast(_t("복사하지 못했습니다.")); } }); act.appendChild(cp); }
     card.appendChild(act);
     return card;
   }
@@ -2372,7 +2372,7 @@ button, input, textarea, select { font-family:inherit; letter-spacing:inherit; }
   }
   var EXT = { html: "html", python: "py", py: "py", javascript: "js", js: "js", markdown: "md", md: "md", json: "json", css: "css", text: "txt", typescript: "ts", ts: "ts", bash: "sh", sh: "sh" };
   /* 검토실 '원문과 비교': 검토 카드의 '## 고친 버전' 절을 원문 옆에 놓고 문장 단위로 바뀐 곳을 표시한다 */
-  function fixedPart(t) { var m = /(^|\n)##\s*고친 버전[^\n]*\n([\s\S]*?)(?=\n##\s|$)/.exec(String(t || "")); return m ? m[2].trim() : ""; }
+  function fixedPart(t) { var m = /(^|\n)#{1,4}\s*(?:\*\*)?고친 버전[^\n]*\n([\s\S]*?)(?=\n#{1,4}\s|$)/.exec(String(t || "")); return m ? m[2].trim() : ""; }
   function sents(t) { return String(t).replace(/\r/g, "").split(/(?<=[.!?。！？]\s+|\n+)/).filter(function (x) { return x.length; }); }
   function sentDiff(a, b) {   // LCS(문장 단위). 앞뒤 공백은 비교에서 뺀다
     var A = sents(a), B = sents(b), n = A.length, m = B.length, k = function (x) { return x.trim(); };

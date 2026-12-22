@@ -13,11 +13,12 @@ const check = (n, c, d) => { res.push(c); console.log((c ? 'PASS ' : 'FAIL ') + 
     log.push({ who, model: j.model, sys, user, at: Date.now() });
     if (who && who === failWho) { rq.writeHead(400, { 'content-type': 'application/json' }); return rq.end('{"error":{"message":"bad request"}}'); }
     const text = who === '편집장' ? '종합했습니다.\n```markdown\n## 한 줄 평가\n좋음\n\n## 합의된 문제\n- 목적 없음 (짚은 검토자: 논리·근거)\n\n## 갈리는 문제\n- 길이\n\n## 고친 버전\n고친 글. 응답률 78%로 개선\n\n## 확인 필요\n- 수치\n```' : who + ' 의견: 1) 목적이 없음';
-    setTimeout(() => { rq.writeHead(200, { 'content-type': 'application/json' }); rq.end(JSON.stringify({ choices: [{ message: { content: text } }], usage: { prompt_tokens: 10, completion_tokens: 5 } })); }, who === '편집장' ? 0 : delay);
+    const text2 = (who === '편집장' && sys.includes('끝문장SSS')) ? text.replace(/## /g, '### ').replace('```markdown\n', '```markdown\n## 검토 카드: 제목\n\n') : text;
+    setTimeout(() => { rq.writeHead(200, { 'content-type': 'application/json' }); rq.end(JSON.stringify({ choices: [{ message: { content: text2 } }], usage: { prompt_tokens: 10, completion_tokens: 5 } })); }, who === '편집장' ? 0 : delay);
   }); });
   await new Promise(r => mock.listen(4131, '127.0.0.1', r));
   const port = 3352;
-  const sv = spawn('node', ['server.js'], { cwd: ROOT, env: Object.assign({}, process.env, { PORT: String(port), REQUIRE_LOGIN: '0', ALLOW_DEV_PLAN: '1', DEMO_DELAY_MS: '20', SESSION_SECRET: 's',
+  const sv = spawn('node', ['server.js'], { cwd: ROOT, env: Object.assign({}, process.env, { PORT: String(port), REQUIRE_LOGIN: '0', ADMIN_TOKEN: 'adm', ALLOW_DEV_PLAN: '1', DEMO_DELAY_MS: '20', SESSION_SECRET: 's',
     FREE_EXTRA_BACKENDS: JSON.stringify([{ id: 'mk', base: 'http://127.0.0.1:4131', models: ['model-a', 'model-b', 'model-c', 'model-d'], cap: 900 }]), FREE_ROOM_CAP: '300' }), stdio: 'ignore' });
   try {
     await sleep(900);
@@ -71,11 +72,15 @@ const check = (n, c, d) => { res.push(c); console.log((c ? 'PASS ' : 'FAIL ') + 
     log.length = 0; s({ t: 'msg', text: doc.replace('끝문장QQQ', '끝문장SSS'), docType: 'cover' }); await sleep(2500);
     const mt = ev.filter(e => e.t === 'meta').pop();
     check('chosen document type reaches every reviewer and the editor', log.filter(l => l.who).length === 4 && log.filter(l => l.who).every(l => l.sys.includes('문서 종류: 자기소개서')), log.map(l => l.who).join(','));
+    const dvH3 = ev.filter(e => e.t === 'deliv' && e.deliv).pop();
+    check('### headings still find the revised version (novel-number check works)', dvH3 && /### 고친 버전/.test(dvH3.deliv.text) && JSON.stringify(dvH3.deliv.novel) === '["78%"]', JSON.stringify(dvH3 && dvH3.deliv.novel));
     check('meta reports the chosen document type', mt && mt.reviewType === 'cover', mt && mt.reviewType);
     log.length = 0; s({ t: 'msg', text: '다시 봐줘', docType: 'hack' }); await sleep(2500);
     check('unknown document type is ignored (keeps the previous one)', log.length >= 1 && log.filter(l => l.who).every(l => l.sys.includes('문서 종류: 자기소개서')) && ev.filter(e => e.t === 'meta').pop().reviewType === 'cover');
     log.length = 0; s({ t: 'msg', text: '다시 봐줘', docType: '' }); await sleep(2500);
     check('choosing auto removes the type guidance', log.length >= 1 && log.filter(l => l.who).every(l => !l.sys.includes('문서 종류:')));
+    const kp = (await (await fetch('http://127.0.0.1:' + port + '/admin/events', { headers: { authorization: 'Bearer adm' } })).json()).kpi;
+    check('admin KPI counts reviewed documents by type (short follow-ups not counted)', kp.reviewDocs && kp.reviewDocs.cover === 1 && kp.reviewDocs.auto >= 2, JSON.stringify(kp.reviewDocs));
     // 일반 방에서는 1000자 제한 유지
     s({ t: 'mode', id: 'brainstorm' }); await sleep(300); log.length = 0;
     s({ t: 'msg', text: doc }); await sleep(400);
